@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KAI YU | Product Design Portfolio</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --card-w: 240px;
+            --card-h: 336px;
+            --img-gap: 40px; 
+            --ui-font-size: 14px; 
+        }
+
+        /* 移动端/平板 响应式变量 */
+        @media (max-width: 768px) {
+            :root {
+                --card-w: 180px;
+                --card-h: 252px;
+                --img-gap: 20px;
+                --ui-font-size: 12px;
+            }
+        }
+
+        /* --- 版权保护核心 --- */
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden; 
+            height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+            overscroll-behavior: none;
+        }
+
+        /* --- UI 元素 (统一加粗为 500) --- */
+        .ui {
+            position: fixed; z-index: 500; font-size: var(--ui-font-size);
+            padding: 20px 25px; pointer-events: none; opacity: 1;
+            transition: opacity 0.5s;
+            font-weight: 500; 
+            letter-spacing: -0.01em;
+        }
+        @media (min-width: 1024px) { .ui { padding: 30px 45px; } }
+        
+        .top-left { top: 0; left: 0; pointer-events: auto; cursor: pointer; }
+        .top-right { top: 0; right: 0; text-align: right; }
+        .bottom-left { bottom: 0; left: 0; }
+        .bottom-right { bottom: 0; right: 0; }
+
+        /* --- 画廊轨道 --- */
+        .section-gallery {
+            height: 100vh; width: 100vw; display: flex; align-items: center;
+            perspective: 2000px; overflow: hidden; position: relative;
+            cursor: grab;
+        }
+        .section-gallery:active { cursor: grabbing; }
+
+        /* 深度消隐渐变 */
+        .global-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 50; pointer-events: none;
+            background: 
+                linear-gradient(to bottom, var(--bg-color) 0%, transparent 12%),
+                linear-gradient(to top, var(--bg-color) 0%, rgba(255,255,255,0.8) 10%, rgba(255,255,255,0.3) 25%, rgba(255,255,255,0) 42%),
+                linear-gradient(to right, var(--bg-color) 0%, transparent 18%),
+                linear-gradient(to left, var(--bg-color) 0%, transparent 15%);
+        }
+
+        .scroll-container {
+            display: flex; gap: var(--img-gap); padding-left: 20vw;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .item-wrapper { position: relative; transform-style: preserve-3d; flex-shrink: 0; }
+
+        .card {
+            width: var(--card-w); height: var(--card-h);
+            background: #f0f0f0; 
+            transform: translate3d(0, 0, 0) rotateY(-28deg) rotateX(2deg); 
+            transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1);
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+        
+        @media (max-width: 768px) { .card { transform: rotateY(-15deg) rotateX(0deg); } }
+
+        .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+        /* --- 详情介绍页 --- */
+        .section-details {
+            width: 100%; background-color: var(--bg-color);
+            display: none; flex-direction: column; align-items: center;
+        }
+
+        /* 详情页防盗透明膜 */
+        .grid-item, .detail-hero { background: #f7f7f7; overflow: hidden; position: relative; width: 100%; }
+        .grid-item::after, .detail-hero::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10; background: rgba(0,0,0,0);
+        }
+
+        .section-details img {
+            width: 100%; height: 100%; object-fit: cover;
+            opacity: 0; transition: opacity 0.8s ease; transform: translateZ(0);
+            pointer-events: none;
+        }
+        .section-details img.loaded { opacity: 1; }
+
+        .detail-hero { width: 100%; height: 60vh; overflow: hidden; }
+        @media (min-width: 1024px) { .detail-hero { height: 100vh; } }
+
+        .detail-intro-text {
+            width: 100%; max-width: 1200px; padding: 60px 25px;
+            display: flex; flex-direction: column; gap: 40px;
+        }
+        @media (min-width: 1024px) {
+            .detail-intro-text { padding: 120px 40px; flex-direction: row; justify-content: space-between; align-items: flex-end; }
+        }
+
+        .intro-left h1 { font-size: 32px; font-weight: 600; letter-spacing: -0.04em; margin-bottom: 20px; line-height: 1.1; }
+        @media (min-width: 1024px) { .intro-left h1 { font-size: 52px; } }
+
+        .intro-left p { font-size: 16px; line-height: 1.7; color: #555; max-width: 580px; }
+        .intro-right { font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: #aaa; line-height: 2; font-weight: 500; }
+
+        .detail-grid { width: 100%; max-width: 1400px; padding: 0 20px; display: flex; flex-direction: column; gap: 30px; }
+        @media (min-width: 1024px) { .detail-grid { padding: 0 40px; gap: 60px; } }
+
+        .grid-row { display: flex; flex-direction: column; gap: 30px; width: 100%; }
+        @media (min-width: 768px) {
+            .grid-row { flex-direction: row; gap: 40px; }
+            .row-split .grid-item { flex: 1; aspect-ratio: 4/5; }
+            .row-asymmetric .item-lg { flex: 1.6; aspect-ratio: 16/10; }
+            .row-asymmetric .item-sm { flex: 1; aspect-ratio: 9/12; align-self: center; }
+        }
+        
+        .row-full { aspect-ratio: 16/9; }
+        @media (max-width: 768px) {
+            .grid-item { aspect-ratio: 4/5; }
+            .row-full { aspect-ratio: 1/1; }
+        }
+
+        .detail-footer { padding: 80px 0; text-align: center; }
+        .back-link { font-size: 14px; text-decoration: underline; cursor: pointer; opacity: 0.5; transition: 0.3s; font-weight: 500; }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 1s cubic-bezier(0.2, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="ui top-left" id="logoTitle" onclick="scrollToTop()">Kai Yu</div>
+    <div class="ui top-right">17802126608@163.com</div>
+    <div class="ui bottom-left">Product Design Portfolio</div>
+    <div class="ui bottom-right">Scroll & Click to explore ↓</div>
+
+    <section class="section-gallery" id="gallery-sec">
+        <div class="global-overlay"></div>
+        <div class="scroll-container" id="gallery">
+            <div class="item-wrapper" onmouseenter="preloadHero('p1')" onclick="handleItemClick('p1')"><div class="card"><img src="./assets/thumb/01.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p2')" onclick="handleItemClick('p2')"><div class="card"><img src="./assets/thumb/02.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p3')" onclick="handleItemClick('p3')"><div class="card"><img src="./assets/thumb/03.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p4')" onclick="handleItemClick('p4')"><div class="card"><img src="./assets/thumb/04.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p5')" onclick="handleItemClick('p5')"><div class="card"><img src="./assets/thumb/05.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p6')" onclick="handleItemClick('p6')"><div class="card"><img src="./assets/thumb/06.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p7')" onclick="handleItemClick('p7')"><div class="card"><img src="./assets/thumb/07.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p8')" onclick="handleItemClick('p8')"><div class="card"><img src="./assets/thumb/08.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p9')" onclick="handleItemClick('p9')"><div class="card"><img src="./assets/thumb/09.webp"></div></div>
+            <div class="item-wrapper" onmouseenter="preloadHero('p10')" onclick="handleItemClick('p10')"><div class="card"><img src="./assets/thumb/10.webp"></div></div>
+        </div>
+    </section>
+
+    <section class="section-details" id="details-sec"></section>
+
+    <script>
+        // 屏蔽键盘保存
+        document.onkeydown = function(e) { if (e.ctrlKey && (e.keyCode === 83 || e.keyCode === 85 || e.keyCode === 73)) return false; };
+
+        // 作品集全数据
+        const projectData = {
+            p1: { title: "马到成功钢笔礼盒", desc: "配套祥云跃马底座，寓意马到功成。笔身浮雕骏马纹饰，融合UV与烫金工艺，黑金质感高级，是商务礼赠优选。", role: "Industrial Design", category: "Stationery / Gift", images: ["./assets/projects/p1_0.jpg", "./assets/projects/p1_1.jpg", "./assets/projects/p1_2.jpg", "./assets/projects/p1_3.jpg", "./assets/projects/p1_4.jpg", "./assets/projects/p1_5.jpg", "./assets/projects/p1_6.jpg", "./assets/projects/p1_7.jpg"] },
+            p2: { title: "小怪兽正姿钢笔", desc: "独特三角异形包装，色彩鲜活。双色注塑流线造型，半透明可视墨量，人体工学正姿，兼顾童趣与实用需求。", role: "Product Design", category: "Youth / Education", images: ["./assets/projects/p2_0.jpg", "./assets/projects/p2_1.jpg", "./assets/projects/p2_2.jpg", "./assets/projects/p2_3.jpg", "./assets/projects/p2_4.jpg", "./assets/projects/p2_5.jpg", "./assets/projects/p2_6.jpg", "./assets/projects/p2_7.jpg"] },
+            p3: { title: "王者荣耀经典套装", desc: "选取五大职业英雄，打造专属配色。磁吸开盖礼盒，笔夹镌刻标识，高度还原游戏热血特质。", role: "IP Collab", category: "Lifestyle", images: ["./assets/projects/p3_0.jpg", "./assets/projects/p3_1.jpg", "./assets/projects/p3_2.jpg", "./assets/projects/p3_3.jpg", "./assets/projects/p3_4.jpg", "./assets/projects/p3_5.jpg"] },
+            p4: { title: "王者荣耀大套装", desc: "高端抽屉礼盒内置立体纸雕场景。套装包含阳极氧化钢笔、流沙手机支架与细闪徽章，极具收藏价值。", role: "Visual Lead", category: "Premium Gift", images: ["./assets/projects/p4_0.jpg", "./assets/projects/p4_1.jpg", "./assets/projects/p4_2.jpg", "./assets/projects/p4_3.jpg", "./assets/projects/p4_4.jpg", "./assets/projects/p4_5.jpg"] },
+            p5: { title: "小黄鸭本册套装", desc: "B.Duck联名文具。配套毛绒笔记本触感萌趣；黑黄钢笔搭配腐蚀填漆笔夹，笔身涂鸦纹样元气可爱。", role: "Graphic Design", category: "Merchandise", images: ["./assets/projects/p5_0.jpg", "./assets/projects/p5_1.jpg", "./assets/projects/p5_2.jpg", "./assets/projects/p5_3.jpg", "./assets/projects/p5_4.jpg", "./assets/projects/p5_5.jpg"] },
+            p6: { title: "爱心节日套装", desc: "情人节限定心形礼盒。粉与玫瑰金配色，笔身腐蚀细纹工艺，附赠立体贺卡，将浪漫融入书写体验。", role: "Lead Design", category: "Seasonal", images: ["./assets/projects/p6_0.jpg", "./assets/projects/p6_1.jpg", "./assets/projects/p6_2.jpg", "./assets/projects/p6_3.jpg", "./assets/projects/p6_4.jpg"] },
+            p7: { title: "土星创意唱片机", desc: "行星形态整体造型，碟片化作土星星环。迷你飞船唱针，点亮后球体散发暖光，营造独特太空桌面氛围。", role: "Hardware Design", category: "Electronics", images: ["./assets/projects/p7_0.jpg", "./assets/projects/p7_1.jpg", "./assets/projects/p7_2.jpg", "./assets/projects/p7_3.jpg"] },
+            p8: { title: "异形 3D 打印鞋", desc: "柔性耗材一体成型，通体晶格镂空结构。仿生晶格肌理充满未来科技感，实现超轻量化穿着体验。", role: "Footwear Design", category: "Future Tech", images: ["./assets/projects/p8_0.jpg", "./assets/projects/p8_1.jpg", "./assets/projects/p8_2.jpg", "./assets/projects/p8_3.jpg"] },
+            p9: { title: "仿生蝴蝶耳机", desc: "提取蝴蝶轮廓塑造流畅曲线，遵循人体工学完美贴合耳部。配套充电仓线条柔和，兼具美学与舒适体验。", role: "Lead Visual", category: "Audio Tech", images: ["./assets/projects/p9_0.jpg", "./assets/projects/p9_1.jpg", "./assets/projects/p9_2.jpg", "./assets/projects/p9_3.jpg", "./assets/projects/p9_4.jpg", "./assets/projects/p9_5.jpg"] },
+            p10: { title: "飞船主题加湿器", desc: "还原飞船升空场景，月球陨石坑为喷雾口。掀开顶盖即可加水，兼具加湿功能与硬核太空桌面摆件属性。", role: "Product Design", category: "Living Space", images: ["./assets/projects/p10_0.jpg", "./assets/projects/p10_1.jpg", "./assets/projects/p10_2.jpg", "./assets/projects/p10_3.jpg", "./assets/projects/p10_4.jpg"] }
+        };
+
+        const gallery = document.getElementById('gallery');
+        const detailsSec = document.getElementById('details-sec');
+        let items = document.querySelectorAll('.item-wrapper');
+        let lerpTarget = 0, lerpCurrent = 0, lerpFactor = 0.08, galleryWidth = 0;
+        let isDragging = false, startX = 0, prevTarget = 0, dragDist = 0, isLocking = false;
+
+        function updateGalleryWidth() { galleryWidth = gallery.scrollWidth / 2; }
+        window.addEventListener('resize', updateGalleryWidth);
+
+        function initGallery() {
+            Array.from(items).forEach(item => { gallery.appendChild(item.cloneNode(true)); });
+            items = document.querySelectorAll('.item-wrapper');
+            updateGalleryWidth();
+            Array.from(items).forEach(bindEvents);
+        }
+
+        // 全平台手势交互
+        function handleDragStart(clientX) { if (detailsSec.style.display === 'flex') return; isDragging = true; startX = clientX; prevTarget = lerpTarget; dragDist = 0; }
+        function handleDragMove(clientX) {
+            if (!isDragging) return;
+            let deltaX = (clientX - startX);
+            dragDist = Math.abs(deltaX);
+            const clampedDelta = Math.max(-100, Math.min(100, deltaX));
+            lerpTarget = prevTarget + (clampedDelta * (window.innerWidth < 768 ? 1.2 : 1.5));
+        }
+
+        const gallerySec = document.getElementById('gallery-sec');
+        gallerySec.addEventListener('mousedown', (e) => handleDragStart(e.clientX));
+        window.addEventListener('mousemove', (e) => handleDragMove(e.clientX));
+        window.addEventListener('mouseup', () => isDragging = false);
+        gallerySec.addEventListener('touchstart', (e) => handleDragStart(e.touches[0].clientX), {passive:true});
+        window.addEventListener('touchmove', (e) => handleDragMove(e.touches[0].clientX), {passive:true});
+        window.addEventListener('touchend', () => isDragging = false);
+        window.addEventListener('wheel', (e) => { if (detailsSec.style.display !== 'flex') { const clampedDelta = Math.max(-30, Math.min(35, e.deltaY)); lerpTarget -= clampedDelta * 0.4; } }, { passive: true });
+
+        function handleItemClick(id) { if (dragDist < 5) openDetails(id); }
+        function preloadHero(id) { const img = new Image(); img.src = projectData[id].images[0]; }
+
+        function bindEvents(wrapper) {
+            const card = wrapper.querySelector('.card');
+            wrapper.addEventListener('mouseenter', () => {
+                if (detailsSec.style.display === 'flex') return;
+                const lift = window.innerWidth < 768 ? '-40px' : '-70px';
+                card.style.transform = `translateY(${lift}) rotateY(-15deg) rotateX(1deg) scale(1.05) translateZ(40px)`;
+                wrapper.style.zIndex = "100";
+            });
+            wrapper.addEventListener('mouseleave', () => {
+                const angle = window.innerWidth < 768 ? '-15deg' : '-28deg';
+                card.style.transform = `translateY(0) rotateY(${angle}) rotateX(1deg) scale(1) translateZ(0)`;
+                wrapper.style.zIndex = "1";
+            });
+        }
+
+        function openDetails(id) {
+            const data = projectData[id]; if (!data) return;
+            const imgTag = (url, isHero = false) => `<img src="${url}" loading="${isHero ? 'eager' : 'lazy'}" decoding="async" onload="this.classList.add('loaded')">`;
+            
+            let gridHTML = '';
+            const c = data.images.length;
+            if (c >= 8) {
+                gridHTML = `<div class="grid-row row-split"><div class="grid-item reveal">${imgTag(data.images[1])}</div><div class="grid-item reveal">${imgTag(data.images[2])}</div></div><div class="grid-item row-full reveal">${imgTag(data.images[3])}</div><div class="grid-row row-asymmetric"><div class="grid-item item-lg reveal">${imgTag(data.images[4])}</div><div class="grid-item item-sm reveal">${imgTag(data.images[5])}</div></div><div class="grid-row row-split"><div class="grid-item reveal">${imgTag(data.images[6])}</div><div class="grid-item reveal">${imgTag(data.images[7])}</div></div>`;
+            } else if (c >= 6) {
+                gridHTML = `<div class="grid-row row-split"><div class="grid-item reveal">${imgTag(data.images[1])}</div><div class="grid-item reveal">${imgTag(data.images[2])}</div></div><div class="grid-item row-full reveal">${imgTag(data.images[3])}</div><div class="grid-row row-split"><div class="grid-item reveal">${imgTag(data.images[4])}</div><div class="grid-item reveal">${imgTag(data.images[5])}</div></div>`;
+            } else {
+                gridHTML = `<div class="grid-row row-split"><div class="grid-item reveal">${imgTag(data.images[1])}</div><div class="grid-item reveal">${imgTag(data.images[2])}</div></div><div class="grid-item row-full reveal">${imgTag(data.images[3])}</div>${data.images[4] ? `<div class="grid-item reveal">${imgTag(data.images[4])}</div>` : ''}`;
+            }
+
+            detailsSec.innerHTML = `<div class="detail-hero reveal">${imgTag(data.images[0], true)}</div><div class="detail-intro-text reveal"><div class="intro-left"><h1>${data.title}</h1><p>${data.desc}</p></div><div class="intro-right">Lead: ${data.role}<br>Category: ${data.category}</div></div><div class="detail-grid">${gridHTML}</div><div class="detail-footer reveal"><div class="back-link" onclick="scrollToTop()">Back to Collection</div></div>`;
+            
+            detailsSec.style.display = 'flex';
+            document.body.style.overflowY = 'auto';
+            setTimeout(() => detailsSec.scrollIntoView({ behavior: 'smooth' }), 20);
+        }
+
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY <= 0 && detailsSec.style.display === 'flex' && !isLocking) {
+                isLocking = true;
+                document.body.style.overflow = 'hidden';
+                detailsSec.style.display = 'none';
+                prevTarget = lerpTarget;
+                setTimeout(() => isLocking = false, 800);
+            }
+        });
+
+        function update() {
+            if (detailsSec.style.display !== 'flex' && !isDragging) lerpTarget -= 0.3; 
+            lerpCurrent += (lerpTarget - lerpCurrent) * lerpFactor;
+            if (galleryWidth > 0) {
+                if (lerpCurrent < -galleryWidth) { lerpTarget += galleryWidth; lerpCurrent += galleryWidth; prevTarget += galleryWidth; }
+                else if (lerpCurrent > 0) { lerpTarget -= galleryWidth; lerpCurrent -= galleryWidth; prevTarget -= galleryWidth; }
+            }
+            gallery.style.transform = `translate3d(${lerpCurrent}px, 0, 0)`;
+            if (detailsSec.style.display === 'flex') {
+                document.querySelectorAll('.reveal:not(.active)').forEach(el => {
+                    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) el.classList.add('active');
+                });
+            }
+            requestAnimationFrame(update);
+        }
+
+        initGallery();
+        update();
+    </script>
+</body>
+</html>
